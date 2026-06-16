@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel Group Pre-Arrival Checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f5f2;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: #e2e0d8;
+    --border2: #ccc9bf;
+    --text: #1a1917;
+    --text2: #6b6860;
+    --text3: #9e9c97;
+    --green: #1a6b4a;
+    --green-light: #e6f4ec;
+    --green-mid: #2d9b68;
+    --amber: #92580a;
+    --amber-light: #fef3e2;
+    --red: #c0392b;
+    --red-light: #fdecea;
+    --accent: #1a6b4a;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ── Layout ── */
+  .shell { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 260px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .main { flex: 1; padding: 2rem; max-width: 860px; }
+
+  /* ── Sidebar ── */
+  .sb-logo {
+    padding: 1.25rem 1.25rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .sb-logo-mark {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; color: var(--text); letter-spacing: -.01em;
+  }
+  .sb-logo-icon {
+    width: 28px; height: 28px; background: var(--green); border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .sb-logo-icon svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .sb-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  .sb-prog { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); }
+  .sb-prog-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .sb-prog-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; }
+  .sb-prog-num { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; color: var(--text); }
+  .sb-track { height: 4px; background: var(--surface2); border-radius: 2px; }
+  .sb-fill { height: 4px; background: var(--green-mid); border-radius: 2px; transition: width .4s ease; }
+
+  .sb-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); }
+  .sb-stat { background: var(--surface2); border-radius: var(--radius); padding: .6rem .75rem; }
+  .sb-stat-n { font-family: 'DM Mono', monospace; font-size: 18px; font-weight: 500; }
+  .sb-stat-n.green { color: var(--green); }
+  .sb-stat-n.amber { color: var(--amber); }
+  .sb-stat-l { font-size: 10px; color: var(--text3); margin-top: 1px; text-transform: uppercase; letter-spacing: .04em; }
+
+  .sb-nav { padding: .75rem 0; flex: 1; }
+  .sb-nav-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; padding: .5rem 1.25rem .25rem; }
+  .sb-nav-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: .45rem 1.25rem; cursor: pointer; border-left: 2px solid transparent;
+    font-size: 13px; color: var(--text2); transition: all .15s;
+  }
+  .sb-nav-item:hover { background: var(--surface2); color: var(--text); }
+  .sb-nav-item.active { border-left-color: var(--green); background: var(--green-light); color: var(--green); font-weight: 500; }
+  .sb-nav-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border2); flex-shrink: 0; transition: background .15s; }
+  .sb-nav-item.active .sb-nav-dot { background: var(--green-mid); }
+  .sb-nav-done { margin-left: auto; font-size: 10px; font-family: 'DM Mono', monospace; color: var(--text3); }
+  .sb-nav-item.active .sb-nav-done { color: var(--green); }
+
+  .sb-footer { padding: 1rem 1.25rem; border-top: 1px solid var(--border); }
+  .sb-footer button { width: 100%; }
+
+  /* ── Buttons ── */
+  button {
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer; border: none; outline: none;
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 16px; border-radius: var(--radius);
+    font-size: 13px; font-weight: 500; transition: all .15s;
+  }
+  .btn-primary { background: var(--green); color: #fff; }
+  .btn-primary:hover { background: #145939; }
+  .btn-ghost { background: var(--surface2); color: var(--text2); }
+  .btn-ghost:hover { background: var(--border); color: var(--text); }
+  .btn-outline { background: transparent; color: var(--text2); border: 1px solid var(--border2); }
+  .btn-outline:hover { background: var(--surface2); }
+  .btn-danger { background: var(--red-light); color: var(--red); }
+  .btn-danger:hover { background: #fbd5d2; }
+  .btn-sm { padding: 5px 11px; font-size: 12px; border-radius: 7px; }
+
+  /* ── Main header ── */
+  .main-header { margin-bottom: 1.75rem; }
+  .main-header h1 { font-size: 22px; font-weight: 600; letter-spacing: -.02em; color: var(--text); }
+  .main-header p { font-size: 13px; color: var(--text3); margin-top: 3px; }
+  .header-actions { display: flex; gap: 8px; margin-top: 1rem; flex-wrap: wrap; }
+
+  /* ── Filter bar ── */
+  .filter-bar { display: flex; gap: 6px; margin-bottom: 1.25rem; flex-wrap: wrap; align-items: center; }
+  .filter-pill {
+    padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 500;
+    cursor: pointer; background: var(--surface); border: 1px solid var(--border); color: var(--text2);
+    transition: all .15s;
+  }
+  .filter-pill:hover { border-color: var(--border2); color: var(--text); }
+  .filter-pill.active { background: var(--green); border-color: var(--green); color: #fff; }
+
+  /* ── Group info card ── */
+  .group-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 1.25rem; margin-bottom: 1.25rem;
+  }
+  .group-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .group-card-title { font-size: 13px; font-weight: 600; color: var(--text); text-transform: uppercase; letter-spacing: .05em; }
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+  .info-field label { display: block; font-size: 11px; color: var(--text3); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .04em; }
+  .info-field input {
+    width: 100%; padding: 7px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface2);
+    font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text);
+    transition: border .15s;
+  }
+  .info-field input:focus { outline: none; border-color: var(--green-mid); background: #fff; }
+
+  /* ── Section card ── */
+  .section-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); margin-bottom: 10px; overflow: hidden;
+  }
+  .section-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 13px 16px; cursor: pointer; user-select: none; transition: background .15s;
+  }
+  .section-head:hover { background: var(--surface2); }
+  .sec-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    font-size: 15px;
+  }
+  .sec-title { font-size: 14px; font-weight: 600; color: var(--text); flex: 1; }
+  .sec-badge {
+    font-size: 11px; font-family: 'DM Mono', monospace;
+    padding: 2px 9px; border-radius: 20px;
+    background: var(--surface2); color: var(--text3);
+  }
+  .sec-badge.done { background: var(--green-light); color: var(--green); }
+  .sec-chev { font-size: 16px; color: var(--text3); transition: transform .2s; }
+  .sec-chev.open { transform: rotate(180deg); }
+
+  .sec-body { display: none; border-top: 1px solid var(--border); }
+  .sec-body.open { display: block; }
+
+  /* ── Item rows ── */
+  .item-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 16px; border-bottom: 1px solid var(--border);
+    cursor: pointer; transition: background .12s;
+  }
+  .item-row:last-of-type { border-bottom: none; }
+  .item-row:hover { background: var(--surface2); }
+  .item-row.done .item-text { color: var(--text3); text-decoration: line-through; }
+
+  .custom-cb {
+    width: 18px; height: 18px; border-radius: 5px; flex-shrink: 0; margin-top: 1px;
+    border: 1.5px solid var(--border2); background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    transition: all .15s;
+  }
+  .custom-cb.checked { background: var(--green); border-color: var(--green); }
+  .custom-cb.checked::after {
+    content: ''; width: 5px; height: 9px;
+    border: 2px solid #fff; border-top: none; border-left: none;
+    transform: rotate(42deg); margin-top: -2px;
+  }
+
+  .item-body { flex: 1; min-width: 0; }
+  .item-text { font-size: 13px; color: var(--text); line-height: 1.4; }
+  .item-hint { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .item-meta { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+  .meta-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; padding: 2px 8px; border-radius: 20px;
+  }
+  .meta-tag.note { background: #eef4ff; color: #2563eb; }
+  .meta-tag.assign { background: var(--green-light); color: var(--green); }
+  .item-chevron { font-size: 13px; color: var(--border2); margin-left: auto; flex-shrink: 0; align-self: center; }
+
+  /* ── Section notes ── */
+  .sec-notes { padding: 10px 16px; background: var(--bg); }
+  .sec-notes textarea {
+    width: 100%; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface);
+    font-family: 'DM Sans', sans-serif; font-size: 12px; color: var(--text);
+    resize: vertical; min-height: 54px;
+  }
+  .sec-notes textarea:focus { outline: none; border-color: var(--green-mid); }
+  .sec-notes textarea::placeholder { color: var(--text3); }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.3); z-index: 100;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border-radius: var(--radius-lg);
+    border: 1px solid var(--border); padding: 1.5rem;
+    width: 380px; max-width: 95vw;
+  }
+  .modal-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 1.25rem; line-height: 1.3; }
+  .modal-field { margin-bottom: 12px; }
+  .modal-field label { display: block; font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  .modal-field input, .modal-field textarea, .modal-field select {
+    width: 100%; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface2);
+    font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text);
+  }
+  .modal-field input:focus, .modal-field textarea:focus, .modal-field select:focus { outline: none; border-color: var(--green-mid); background: #fff; }
+  .modal-field textarea { resize: vertical; min-height: 72px; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 1.25rem; justify-content: flex-end; }
+
+  /* ── Confirm modal ── */
+  .confirm-modal { max-width: 340px; }
+  .confirm-modal p { font-size: 13px; color: var(--text2); margin-top: .5rem; line-height: 1.5; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 200;
+    background: var(--text); color: #fff; border-radius: var(--radius);
+    padding: 10px 16px; font-size: 13px; font-weight: 500;
+    opacity: 0; transform: translateY(8px); transition: all .25s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: none; }
+
+  /* ── Empty state ── */
+  .empty { text-align: center; padding: 2.5rem 1rem; color: var(--text3); font-size: 13px; }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  @media (max-width: 680px) {
+    .shell { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
+    .sb-nav { display: none; }
+    .main { padding: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-mark">
+        <div class="sb-logo-icon">
+          <svg viewBox="0 0 16 16"><polyline points="1 8 5 12 15 4"/></svg>
+        </div>
+        GroupCheck
+      </div>
+      <div class="sb-sub">Hotel pre-arrival manager</div>
+    </div>
+
+    <div class="sb-prog">
+      <div class="sb-prog-top">
+        <span class="sb-prog-label">Overall progress</span>
+        <span class="sb-prog-num" id="sb-prog-num">0 / 0</span>
+      </div>
+      <div class="sb-track"><div class="sb-fill" id="sb-fill" style="width:0%"></div></div>
+    </div>
+
+    <div class="sb-stats">
+      <div class="sb-stat">
+        <div class="sb-stat-n green" id="sb-done">0</div>
+        <div class="sb-stat-l">Confirmed</div>
+      </div>
+      <div class="sb-stat">
+        <div class="sb-stat-n amber" id="sb-pend">0</div>
+        <div class="sb-stat-l">Pending</div>
+      </div>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="sb-nav-label">Sections</div>
+      <div id="sb-nav-items"></div>
+    </nav>
+
+    <div class="sb-footer">
+      <button class="btn btn-outline" style="width:100%;font-size:12px" onclick="exportChecklist()">
+        ⬇ Export summary (.txt)
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="main-header">
+      <h1>Pre-arrival checklist</h1>
+      <p>Track and confirm all group preparation items before arrival</p>
+      <div class="header-actions">
+        <button class="btn btn-ghost btn-sm" onclick="confirmReset()">↺ New group</button>
+        <button class="btn btn-ghost btn-sm" onclick="collapseAll()">Collapse all</button>
+        <button class="btn btn-ghost btn-sm" onclick="expandAll()">Expand all</button>
+        <button class="btn btn-primary btn-sm" onclick="exportChecklist()">⬇ Export</button>
+      </div>
+    </div>
+
+    <!-- Group info -->
+    <div class="group-card">
+      <div class="group-card-head">
+        <span class="group-card-title">Group information</span>
+      </div>
+      <div class="info-grid">
+        <div class="info-field"><label>Group name</label><input id="f-name" placeholder="e.g. Tanaka Corp retreat" oninput="autoSave()"></div>
+        <div class="info-field"><label>Arrival date</label><input id="f-arr" type="date" oninput="autoSave()"></div>
+        <div class="info-field"><label>Departure date</label><input id="f-dep" type="date" oninput="autoSave()"></div>
+        <div class="info-field"><label>No. of guests</label><input id="f-guests" type="number" min="1" placeholder="0" oninput="autoSave()"></div>
+        <div class="info-field"><label>Coordinator</label><input id="f-coord" placeholder="Full name" oninput="autoSave()"></div>
+        <div class="info-field"><label>Reservation no.</label><input id="f-resno" placeholder="e.g. RES-00123" oninput="autoSave()"></div>
+      </div>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <button class="filter-pill active" onclick="setFilter('all',this)">All items</button>
+      <button class="filter-pill" onclick="setFilter('pending',this)">Pending</button>
+      <button class="filter-pill" onclick="setFilter('done',this)">Confirmed</button>
+    </div>
+
+    <!-- Sections -->
+    <div id="sections-wrap"></div>
+  </main>
+</div>
+
+<!-- Item detail modal -->
+<div class="modal-overlay" id="item-modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-item-title"></div>
+    <div class="modal-field">
+      <label>Notes</label>
+      <textarea id="modal-notes" placeholder="Add any relevant notes..."></textarea>
+    </div>
+    <div class="modal-field">
+      <label>Assigned to</label>
+      <input id="modal-assign" placeholder="Team member name">
+    </div>
+    <div class="modal-field">
+      <label>Status</label>
+      <select id="modal-status">
+        <option value="pending">Pending</option>
+        <option value="done">Confirmed</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveModal()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm reset modal -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal confirm-modal">
+    <div class="modal-title">Start a new group?</div>
+    <p>This will clear all checked items, notes, and group information. This cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('confirm-modal').classList.remove('open')">Cancel</button>
+      <button class="btn btn-danger btn-sm" onclick="doReset()">Reset everything</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const SECTIONS = [
+  { id:"arr", emoji:"📅", bg:"#e6f4ec", ic:"#1a6b4a", title:"Arrival details", items:[
+    {id:"a1",label:"Confirmed arrival date",hint:"Include day of week to avoid confusion"},
+    {id:"a2",label:"Estimated arrival time (ETA)",hint:"Ask for a range if unsure"},
+    {id:"a3",label:"Flight / train number (if applicable)",hint:"Useful for tracking delays"},
+    {id:"a4",label:"Point of contact name on arrival",hint:"Who to ask for at reception"},
+    {id:"a5",label:"Early check-in requested?",hint:"Confirm room availability with housekeeping"},
+    {id:"a6",label:"Group leader / coordinator contact number",hint:""},
+  ]},
+  { id:"dep", emoji:"🚪", bg:"#e8f1fc", ic:"#1a4a8a", title:"Departure details", items:[
+    {id:"d1",label:"Confirmed departure date",hint:""},
+    {id:"d2",label:"Estimated departure time",hint:""},
+    {id:"d3",label:"Late check-out requested?",hint:"Confirm availability and any surcharge"},
+    {id:"d4",label:"Luggage storage needed after check-out?",hint:""},
+    {id:"d5",label:"Express check-out preferred?",hint:"Pre-prepare folios the night before"},
+  ]},
+  { id:"tra", emoji:"🚌", bg:"#fef3e2", ic:"#92580a", title:"Transportation", items:[
+    {id:"t1",label:"Method of transportation to hotel",hint:"Private coach, airport transfer, taxi, train, self-drive"},
+    {id:"t2",label:"Number of vehicles / coaches expected",hint:""},
+    {id:"t3",label:"Coach / vehicle arrival point confirmed",hint:"Confirm drop-off bay or entrance"},
+    {id:"t4",label:"Parking required for self-drive guests?",hint:"Reserve spaces in advance if needed"},
+    {id:"t5",label:"Airport transfer arranged by hotel?",hint:"Confirm pickup times and driver details"},
+    {id:"t6",label:"Departure transport arranged?",hint:"Return coach, taxi, or transfer booking confirmed"},
+  ]},
+  { id:"lug", emoji:"🧳", bg:"#f0eeff", ic:"#5b3fa8", title:"Luggage", items:[
+    {id:"l1",label:"Total number of pieces of luggage",hint:""},
+    {id:"l2",label:"Oversized / special items?",hint:"Golf bags, musical instruments, mobility equipment"},
+    {id:"l3",label:"Luggage tagging required?",hint:"Prepare room assignment labels in advance"},
+    {id:"l4",label:"Luggage delivered directly to rooms?",hint:"Coordinate with bell team and housekeeping"},
+    {id:"l5",label:"Secure luggage storage confirmed for early arrivals",hint:""},
+  ]},
+  { id:"rm", emoji:"🛏", bg:"#e6f4ec", ic:"#1a6b4a", title:"Rooms & rooming list", items:[
+    {id:"r1",label:"Final rooming list received",hint:"Names must match ID / passport"},
+    {id:"r2",label:"Room type breakdown confirmed",hint:"Singles, doubles, twins, suites"},
+    {id:"r3",label:"Connecting rooms requested?",hint:""},
+    {id:"r4",label:"Floor / proximity preferences noted",hint:""},
+    {id:"r5",label:"Room keys pre-prepared for group check-in",hint:""},
+    {id:"r6",label:"Welcome amenity or letter in rooms?",hint:""},
+    {id:"r7",label:"Extra beds / cribs requested?",hint:""},
+  ]},
+  { id:"din", emoji:"🍽", bg:"#fdecea", ic:"#a0341e", title:"Dining & F&B", items:[
+    {id:"dn1",label:"Breakfast arrangement confirmed",hint:"Buffet, set menu, à la carte, or packed"},
+    {id:"dn2",label:"Dinner / banquet reserved?",hint:"Date, time, menu, seating plan"},
+    {id:"dn3",label:"Dietary requirements collected",hint:"Allergies, vegetarian, vegan, halal, kosher"},
+    {id:"dn4",label:"Welcome drinks or refreshments on arrival?",hint:""},
+    {id:"dn5",label:"Group F&B minimum spend agreed?",hint:""},
+    {id:"dn6",label:"Bar / room charge privileges set up?",hint:""},
+  ]},
+  { id:"svc", emoji:"⭐", bg:"#e6f4ec", ic:"#1a6b4a", title:"Hotel services & facilities", items:[
+    {id:"sv1",label:"Meeting room / event space reserved?",hint:"Confirm AV, seating layout, catering"},
+    {id:"sv2",label:"Group activities or experiences booked?",hint:""},
+    {id:"sv3",label:"Spa, gym, or pool access arranged?",hint:""},
+    {id:"sv4",label:"Gift bags or amenity packs prepared?",hint:""},
+    {id:"sv5",label:"Group Wi-Fi code / instructions ready",hint:""},
+    {id:"sv6",label:"Porterage team briefed on arrival time",hint:""},
+  ]},
+  { id:"spc", emoji:"💎", bg:"#fce8f3", ic:"#8a1a5b", title:"Special requests", items:[
+    {id:"sp1",label:"VIP guests identified?",hint:"Upgrade, special amenities, or suite assigned"},
+    {id:"sp2",label:"Birthdays, anniversaries, or celebrations?",hint:""},
+    {id:"sp3",label:"Accessibility needs confirmed?",hint:"Accessible rooms, ramps, hearing loops"},
+    {id:"sp4",label:"Medical requirements or emergency contacts noted?",hint:""},
+    {id:"sp5",label:"Language or translation support needed?",hint:""},
+  ]},
+  { id:"bil", emoji:"🧾", bg:"#f4f3f0", ic:"#4a4840", title:"Billing & admin", items:[
+    {id:"b1",label:"Master account / folio set up?",hint:"Which charges go to master vs individual"},
+    {id:"b2",label:"Credit card authorisation received from organiser",hint:""},
+    {id:"b3",label:"Incidental deposit amount confirmed per guest",hint:""},
+    {id:"b4",label:"Invoice or pro-forma sent to client",hint:""},
+    {id:"b5",label:"Commission or rate confidentiality noted?",hint:""},
+    {id:"b6",label:"Group contract / booking terms signed",hint:""},
+  ]},
+];
+
+let state = {}, notes = {}, assign = {}, secNotes = {}, openSecs = new Set(["arr"]);
+let currentFilter = "all", editingId = null;
+
+SECTIONS.forEach(s => {
+  secNotes[s.id] = "";
+  s.items.forEach(it => { state[it.id]=false; notes[it.id]=""; assign[it.id]=""; });
+});
+
+function allItems(){ return SECTIONS.flatMap(s=>s.items); }
+function doneCount(){ return allItems().filter(it=>state[it.id]).length; }
+function totalCount(){ return allItems().length; }
+
+function updateSidebar(){
+  const d=doneCount(), t=totalCount(), pct=t?Math.round(d/t*100):0;
+  document.getElementById("sb-fill").style.width=pct+"%";
+  document.getElementById("sb-prog-num").textContent=d+" / "+t;
+  document.getElementById("sb-done").textContent=d;
+  document.getElementById("sb-pend").textContent=t-d;
+
+  const nav=document.getElementById("sb-nav-items");
+  nav.innerHTML="";
+  SECTIONS.forEach(s=>{
+    const sd=s.items.filter(it=>state[it.id]).length;
+    const isOpen=openSecs.has(s.id);
+    const el=document.createElement("div");
+    el.className="sb-nav-item"+(isOpen?" active":"");
+    el.innerHTML=`<span class="sb-nav-dot"></span><span style="flex:1">${s.title}</span><span class="sb-nav-done">${sd}/${s.items.length}</span>`;
+    el.onclick=()=>{ scrollToSection(s.id); };
+    nav.appendChild(el);
+  });
+}
+
+function scrollToSection(id){
+  const el=document.getElementById("sec-"+id);
+  if(el){ el.scrollIntoView({behavior:"smooth",block:"start"}); if(!openSecs.has(id)){openSecs.add(id);render();} }
+}
+
+function render(){
+  const wrap=document.getElementById("sections-wrap");
+  wrap.innerHTML="";
+  SECTIONS.forEach(sec=>{
+    const sd=sec.items.filter(it=>state[it.id]).length;
+    const isOpen=openSecs.has(sec.id);
+    const filteredItems=sec.items.filter(it=>{
+      if(currentFilter==="done") return state[it.id];
+      if(currentFilter==="pending") return !state[it.id];
+      return true;
+    });
+    if(currentFilter!=="all"&&filteredItems.length===0) return;
+
+    const card=document.createElement("div");
+    card.className="section-card"; card.id="sec-"+sec.id;
+    const allDone=sd===sec.items.length;
+
+    card.innerHTML=`
+      <div class="section-head" onclick="toggleSec('${sec.id}')">
+        <span class="sec-icon" style="background:${sec.bg};font-size:16px">${sec.emoji}</span>
+        <span class="sec-title">${sec.title}</span>
+        <span class="sec-badge${allDone?" done":""}">${sd}/${sec.items.length}</span>
+        <span class="sec-chev${isOpen?" open":""}">▾</span>
+      </div>
+      <div class="sec-body${isOpen?" open":""}" id="body-${sec.id}">
+        ${filteredItems.length===0?'<div class="empty">No items match this filter</div>':filteredItems.map(it=>itemHTML(it)).join("")}
+        <div class="sec-notes">
+          <textarea placeholder="Section notes..." oninput="secNotes['${sec.id}']=this.value;autoSave()">${secNotes[sec.id]||""}</textarea>
+        </div>
+      </div>
+    `;
+    wrap.appendChild(card);
+  });
+  updateSidebar();
+  autoSave();
+}
+
+function itemHTML(it){
+  const done=state[it.id];
+  const hasNote=notes[it.id];
+  const hasAssign=assign[it.id];
+  return `<div class="item-row${done?" done":""}" id="row-${it.id}">
+    <div class="custom-cb${done?" checked":""}" onclick="toggleItem('${it.id}');event.stopPropagation()"></div>
+    <div class="item-body" onclick="openModal('${it.id}')">
+      <div class="item-text">${it.label}</div>
+      ${it.hint?`<div class="item-hint">${it.hint}</div>`:""}
+      ${(hasNote||hasAssign)?`<div class="item-meta">
+        ${hasNote?`<span class="meta-tag note">📝 ${notes[it.id]}</span>`:""}
+        ${hasAssign?`<span class="meta-tag assign">👤 ${assign[it.id]}</span>`:""}
+      </div>`:""}
+    </div>
+    <span class="item-chevron">›</span>
+  </div>`;
+}
+
+function toggleSec(id){
+  if(openSecs.has(id)) openSecs.delete(id); else openSecs.add(id);
+  render();
+}
+
+function toggleItem(id){
+  state[id]=!state[id];
+  render();
+  showToast(state[id]?"Item confirmed ✓":"Item marked pending");
+}
+
+function setFilter(f,btn){
+  currentFilter=f;
+  document.querySelectorAll(".filter-pill").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  render();
+}
+
+function openModal(id){
+  editingId=id;
+  const it=allItems().find(x=>x.id===id);
+  document.getElementById("modal-item-title").textContent=it.label;
+  document.getElementById("modal-notes").value=notes[id]||"";
+  document.getElementById("modal-assign").value=assign[id]||"";
+  document.getElementById("modal-status").value=state[id]?"done":"pending";
+  document.getElementById("item-modal").classList.add("open");
+}
+
+function closeModal(){
+  document.getElementById("item-modal").classList.remove("open");
+  editingId=null;
+}
+
+function saveModal(){
+  if(!editingId) return;
+  notes[editingId]=document.getElementById("modal-notes").value;
+  assign[editingId]=document.getElementById("modal-assign").value;
+  state[editingId]=document.getElementById("modal-status").value==="done";
+  closeModal();
+  render();
+  showToast("Item updated");
+}
+
+function confirmReset(){
+  document.getElementById("confirm-modal").classList.add("open");
+}
+
+function doReset(){
+  allItems().forEach(it=>{ state[it.id]=false; notes[it.id]=""; assign[it.id]=""; });
+  SECTIONS.forEach(s=>{ secNotes[s.id]=""; });
+  ["f-name","f-arr","f-dep","f-guests","f-coord","f-resno"].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value="";
+  });
+  openSecs=new Set(["arr"]);
+  document.getElementById("confirm-modal").classList.remove("open");
+  localStorage.removeItem("groupcheck_state");
+  render();
+  showToast("Checklist reset");
+}
+
+function expandAll(){ SECTIONS.forEach(s=>openSecs.add(s.id)); render(); }
+function collapseAll(){ openSecs.clear(); render(); }
+
+function exportChecklist(){
+  const name=document.getElementById("f-name").value||"Group";
+  const arr=document.getElementById("f-arr").value||"—";
+  const dep=document.getElementById("f-dep").value||"—";
+  const guests=document.getElementById("f-guests").value||"—";
+  const coord=document.getElementById("f-coord").value||"—";
+  const resno=document.getElementById("f-resno").value||"—";
+  const d=doneCount(), t=totalCount();
+
+  let lines=[
+    "═══════════════════════════════════════════",
+    "  HOTEL GROUP PRE-ARRIVAL CHECKLIST",
+    "═══════════════════════════════════════════",
+    "",
+    `  Group:        ${name}`,
+    `  Arrival:      ${arr}`,
+    `  Departure:    ${dep}`,
+    `  Guests:       ${guests}`,
+    `  Coordinator:  ${coord}`,
+    `  Reservation:  ${resno}`,
+    `  Progress:     ${d}/${t} items confirmed (${t?Math.round(d/t*100):0}%)`,
+    "",
+  ];
+
+  SECTIONS.forEach(sec=>{
+    const sd=sec.items.filter(it=>state[it.id]).length;
+    lines.push(`─── ${sec.title} (${sd}/${sec.items.length}) ─────────────────────`);
+    sec.items.forEach(it=>{
+      const tick=state[it.id]?"[✓]":"[ ]";
+      const a=assign[it.id]?` [${assign[it.id]}]`:"";
+      const n=notes[it.id]?`\n      Note: ${notes[it.id]}`:"";
+      lines.push(`  ${tick} ${it.label}${a}${n}`);
+    });
+    if(secNotes[sec.id]) lines.push(`  Section notes: ${secNotes[sec.id]}`);
+    lines.push("");
+  });
+  lines.push("═══════════════════════════════════════════");
+  lines.push(`  Exported: ${new Date().toLocaleString()}`);
+  lines.push("═══════════════════════════════════════════");
+
+  const blob=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url; a.download=`${name.replace(/\s+/g,"-")}_checklist_${arr}.txt`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast("Exported successfully");
+}
+
+function showToast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2200);
+}
+
+function autoSave(){
+  try {
+    const data={
+      state, notes, assign, secNotes,
+      info:{
+        name:document.getElementById("f-name")?.value||"",
+        arr:document.getElementById("f-arr")?.value||"",
+        dep:document.getElementById("f-dep")?.value||"",
+        guests:document.getElementById("f-guests")?.value||"",
+        coord:document.getElementById("f-coord")?.value||"",
+        resno:document.getElementById("f-resno")?.value||"",
+      }
+    };
+    localStorage.setItem("groupcheck_state",JSON.stringify(data));
+  } catch(e){}
+}
+
+function loadSaved(){
+  try {
+    const raw=localStorage.getItem("groupcheck_state");
+    if(!raw) return;
+    const data=JSON.parse(raw);
+    if(data.state) Object.assign(state,data.state);
+    if(data.notes) Object.assign(notes,data.notes);
+    if(data.assign) Object.assign(assign,data.assign);
+    if(data.secNotes) Object.assign(secNotes,data.secNotes);
+    if(data.info){
+      const m=data.info;
+      if(m.name) document.getElementById("f-name").value=m.name;
+      if(m.arr) document.getElementById("f-arr").value=m.arr;
+      if(m.dep) document.getElementById("f-dep").value=m.dep;
+      if(m.guests) document.getElementById("f-guests").value=m.guests;
+      if(m.coord) document.getElementById("f-coord").value=m.coord;
+      if(m.resno) document.getElementById("f-resno").value=m.resno;
+    }
+  } catch(e){}
+}
+
+document.getElementById("item-modal").addEventListener("click",function(e){ if(e.target===this) closeModal(); });
+document.getElementById("confirm-modal").addEventListener("click",function(e){ if(e.target===this) this.classList.remove("open"); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeModal(); document.getElementById("confirm-modal").classList.remove("open"); }});
+
+loadSaved();
+render();
+</script>
+</body>
+</html>
